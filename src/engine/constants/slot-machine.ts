@@ -1,10 +1,10 @@
 import {SlotMachinePrize, SlotSymbols} from '../enums';
 
 /** Стоимость одного вращения игрового автомата */
-export const SLOT_MACHINE_COST = 100;
+export const SLOT_MACHINE_COST = 20;
 
 /** Приз за комбинацию из монет */
-export const SLOT_MONEY_PRIZE = 1000;
+export const SLOT_MONEY_PRIZE = 500;
 
 /** Приз за комбинацию из черепов */
 export const SLOT_SCULLS_PRIZE = 5;

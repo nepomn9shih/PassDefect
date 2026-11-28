@@ -1,8 +1,10 @@
-import type {SlotMachinePrize, SlotSymbols} from '../../../engine/enums';
+import type {BuffType, SlotMachinePrize, SlotSymbols} from '../../../engine/enums';
 
 export type SlotMachineResult = {
     symbols: SlotSymbols[];
     prize: SlotMachinePrize | null;
+    /** Выпавший бафф: заполняется только для приза BUFF */
+    buff: BuffType | null;
 };
 
 export type GameState = {

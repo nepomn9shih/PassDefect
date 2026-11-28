@@ -1,5 +1,6 @@
 import styled, {keyframes} from 'styled-components';
 
+import {Button} from '../../../ui-kit';
 import type {StyledReelStripProps} from './types';
 
 /** Непрерывный сдвиг ленты вниз: лента из 6 ячеек (два повтора набора), поэтому сдвиг на -50% бесшовно зацикливается */
@@ -34,7 +35,10 @@ export const StyledSlotMachine = styled.div`
 `;
 
 export const StyledMessage = styled.div`
+	/* Ширина зарезервирована под самое длинное сообщение: попап не прыгает, пока текст пуст или сменился */
+	min-width: 320px;
 	min-height: 24px;
+	text-align: center;
 	font-size: 16px;
 	font-weight: bold;
 	color: #ffffff;
@@ -95,14 +99,13 @@ export const StyledSpinLabel = styled.span`
 	gap: 4px;
 `;
 
+/** Кнопка вращения: по ширине под контент, а не на всю ширину автомата */
+export const StyledSpinButton = styled(Button)`
+	width: fit-content;
+`;
+
 /** Иконка монеты на кнопке вращения */
 export const StyledButtonIcon = styled.img`
 	width: 20px;
 	height: 20px;
-`;
-
-export const StyledBuffSymbol = styled.div`
-	font-size: 32px;
-	font-weight: bold;
-	color: #ffd75e;
 `;

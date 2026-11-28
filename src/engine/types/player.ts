@@ -3,5 +3,7 @@ export type PlayerParams = {
 	maxArmor: number;
 	maxBolts: number;
     velocity: number;
+	/** «Сила магии»: модификатор длительности баффов */
+	magicPower: number;
 	levelUp: number;
 };

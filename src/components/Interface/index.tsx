@@ -1,5 +1,6 @@
-import {StyledImage, StyledLayout, StyledNotPortraitWarning} from './styles'
+import {StyledImage, StyledLayout, StyledNotPortraitWarning, StyledTopHud} from './styles'
 import {PlayerBar} from './PlayerBar';
+import {BuffsBar} from './BuffsBar';
 import {WeaponsBar} from './WeaponsBar';
 import {GameStateOverlay} from './GameStateOverlay';
 import {ShopOverlay} from './ShopOverlay';
@@ -22,7 +23,10 @@ export const Interface = () => {
 
     return (
         <StyledLayout>
-            <PlayerBar />
+            <StyledTopHud>
+                <PlayerBar />
+                <BuffsBar />
+            </StyledTopHud>
             <WeaponsBar />
             <GameStateOverlay />
             <ShopOverlay />

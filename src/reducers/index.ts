@@ -1,6 +1,7 @@
 import {combineReducers} from 'redux';
 
 import {
+	buffsReducer,
 	gameReducer,
 	playerReducer,
 	weaponReducer
@@ -9,5 +10,6 @@ import {
 export const rootReducer = combineReducers({
 	game: gameReducer,
 	player: playerReducer,
-	weapon: weaponReducer
+	weapon: weaponReducer,
+	buffs: buffsReducer
 });

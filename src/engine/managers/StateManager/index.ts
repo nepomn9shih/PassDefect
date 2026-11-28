@@ -2,6 +2,7 @@ import {
 	setActiveWeapon,
 	setArmor,
 	setBolts,
+	setBuff as dispatchSetBuff,
 	setGameOver as dispatchSetGameOver,
 	setLevel,
 	setMoney,
@@ -10,10 +11,13 @@ import {
 	setSculls,
 	setSlotResult as dispatchSetSlotResult,
 	setZoom,
-	requestRestart as dispatchRequestRestart
+	removeBuff as dispatchRemoveBuff,
+	requestRestart as dispatchRequestRestart,
+	resetBuffs as dispatchResetBuffs
 } from '../../../reducers/slices';
 import type {SlotMachineResult} from '../../../reducers/slices/game/types';
-import type { WeaponVariations } from '../../enums';
+import type {BuffState} from '../../../reducers/slices/buff/types';
+import type { WeaponVariations, BuffType } from '../../enums';
 import {MainScene} from '../../scenes/MainScene';
 import type {StateManagerProps} from './types';
 
@@ -61,6 +65,19 @@ export class StateManager {
 
 	setActiveWeapon(weapon: WeaponVariations) {
 		this.scene.store.dispatch(setActiveWeapon(weapon));
+	}
+
+	/** Управление баффами: наложение, снятие и сброс при рестарте сцены */
+	setBuff(buff: BuffState) {
+		this.scene.store.dispatch(dispatchSetBuff(buff));
+	}
+
+	removeBuff(type: BuffType) {
+		this.scene.store.dispatch(dispatchRemoveBuff(type));
+	}
+
+	resetBuffs() {
+		this.scene.store.dispatch(dispatchResetBuffs());
 	}
 
 	/** Управление паузой и гейм-овером */

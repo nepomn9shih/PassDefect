@@ -3,23 +3,20 @@ import {useDispatch} from 'react-redux';
 
 import coinIcon from '../../../../assets/coin-logo.png';
 import scullIcon from '../../../../assets/scull-logo.png';
+import {DEFAULT_BUFF_ICON} from '../../../../constants/buff-icons';
 import {SlotSymbols} from '../../../../engine/enums';
 import {SLOT_MACHINE_COST, SLOT_MACHINE_SYMBOLS} from '../../../../engine/constants/slot-machine';
 import {useGame, usePlayer} from '../../../../reducers/selectors';
 import {clearSlotResult, requestSlotSpin} from '../../../../reducers/slices';
-import {Button} from '../../../ui-kit';
 import {
 	REEL_KEYS,
 	REEL_SPIN_DURATIONS,
 	REEL_STOP_STAGGER_MS,
-	SLOT_BUFF_SYMBOL,
 	SLOT_INITIAL_MESSAGE,
-	SLOT_LOSE_MESSAGE,
-	SLOT_MESSAGES,
+	getSlotMessage,
 	SPIN_DURATION_MS
 } from './constants';
 import {
-	StyledBuffSymbol,
 	StyledButtonIcon,
 	StyledMessage,
 	StyledReel,
@@ -27,6 +24,7 @@ import {
 	StyledReelSymbol,
 	StyledReels,
 	StyledSlotMachine,
+	StyledSpinButton,
 	StyledSpinLabel,
 	StyledStripSymbol,
 	StyledSymbolIcon
@@ -41,9 +39,10 @@ const REEL_STRIPS: SlotSymbols[][] = REEL_KEYS.map((_, reelIndex) => {
 	return strip.map((_, position) => strip[(position + reelIndex) % strip.length]);
 });
 
-const SYMBOL_ICONS: Partial<Record<SlotSymbols, string>> = {
+const SYMBOL_ICONS: Record<SlotSymbols, string> = {
 	[SlotSymbols.COIN]: coinIcon,
-	[SlotSymbols.SKULL]: scullIcon
+	[SlotSymbols.SKULL]: scullIcon,
+	[SlotSymbols.BUFF]: DEFAULT_BUFF_ICON
 };
 
 /** Игровой автомат в магазине: барабаны крутятся с разными скоростями и останавливаются по очереди */
@@ -79,7 +78,7 @@ export const SlotMachine = memo(() => {
 			// Последний барабан: автомат остановлен полностью
 			if (index === REEL_KEYS.length - 1) {
 				setReels(slotResult.symbols);
-				setMessage(slotResult.prize ? SLOT_MESSAGES[slotResult.prize] : SLOT_LOSE_MESSAGE);
+				setMessage(getSlotMessage(slotResult));
 				setIsSpinning(false);
 				dispatch(clearSlotResult());
 			}
@@ -88,13 +87,9 @@ export const SlotMachine = memo(() => {
 		return () => timeouts.forEach((timeout) => clearTimeout(timeout));
 	}, [slotResult, isSpinning, dispatch]);
 
-	const renderSymbol = (symbol: SlotSymbols) => {
-		const icon = SYMBOL_ICONS[symbol];
-
-		return icon
-			? <StyledSymbolIcon src={icon} alt={symbol} />
-			: <StyledBuffSymbol>{SLOT_BUFF_SYMBOL}</StyledBuffSymbol>;
-	};
+	const renderSymbol = (symbol: SlotSymbols) => (
+		<StyledSymbolIcon src={SYMBOL_ICONS[symbol]} alt={symbol} />
+	);
 
 	return (
 		<StyledSlotMachine>
@@ -127,7 +122,7 @@ export const SlotMachine = memo(() => {
 					);
 				})}
 			</StyledReels>
-			<Button
+			<StyledSpinButton
 				onClick={onSpin}
 				disabled={isSpinning || money < SLOT_MACHINE_COST}
 			>
@@ -135,7 +130,7 @@ export const SlotMachine = memo(() => {
 					Крутить {SLOT_MACHINE_COST}
 					<StyledButtonIcon src={coinIcon} alt="" />
 				</StyledSpinLabel>
-			</Button>
+			</StyledSpinButton>
 		</StyledSlotMachine>
 	);
 });

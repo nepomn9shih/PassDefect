@@ -3,9 +3,7 @@ import styled from 'styled-components';
 import {LITTLE_DESKTOP_BREAKPOINT} from '../../../constants/breakpoints';
 
 export const StyledPlayerBar = styled.div`
-    position: fixed;
-    top: 20px;
-    left: 40px;
+    position: relative;
     color: #000;
     border-radius: 10px;
     overflow: hidden;

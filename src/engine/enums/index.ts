@@ -135,3 +135,12 @@ export enum SlotMachinePrize {
     SCULLS = 'sculls',
     BUFF = 'buff'
 }
+
+export enum BuffType {
+    SPEED = 'speed',
+    IMMORTALITY = 'immortality',
+    KILLER = 'killer',
+    INVISIBILITY = 'invisibility',
+    DISORIENTATION = 'disorientation',
+    REGENERATION = 'regeneration'
+}

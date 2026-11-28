@@ -19,28 +19,31 @@ export const StyledOverlay = styled.div`
 export const StyledContainer = styled.div`
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
+	gap: 12px;
 	align-items: center;
 	text-align: center;
 	color: white;
-	font-size: 20px;
-	padding: 16px 24px 24px;
+	font-size: 16px;
+	padding: 12px 20px 20px;
 	background-color: #5C5443;
 	border-radius: 20px;
+	/* Ограничиваем ширину: длинные тексты переносятся, а не растягивают попап */
+	max-width: min(330px, calc(100vw - 32px));
 
 	@media (min-width: ${LITTLE_DESKTOP_BREAKPOINT}px) {
-		font-size: 24px;
-		padding: 28px 32px 40px;
+		font-size: 18px;
+		padding: 20px 28px 28px;
+		max-width: min(370px, calc(100vw - 32px));
 	}	
 `;
 
 export const StyledTitle = styled.div`
-	font-size: 24px;
+	font-size: 20px;
 	font-weight: bold;
 	color: #2A1227;
 
 	@media (min-width: ${LITTLE_DESKTOP_BREAKPOINT}px) {
-		font-size: 32px;
+		font-size: 24px;
 	}	
 `;
 

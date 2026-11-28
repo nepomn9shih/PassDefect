@@ -1,4 +1,5 @@
 import {getRandomNumber} from './../../utils/getRandomNumber';
+import {getPuddleSpeed} from './../../utils/getPuddleSpeed';
 import {GameEvents, MonsterAnimation, MonstersVariations, MoveDirections, WeaponVariations} from '../../enums';
 import {HEALTH_BAR_CONFIG, MAX_VERTICAL_DISTANCE_TO_CHANGE_DIRECTION, MONSTER_INITIAL_SCALE, MONSTER_MOVE_INTERVAL, MONSTER_OFFSCREEN_MARGIN, MONSTERS_PARAMS} from './constants';
 import type {MonsterContainerProps} from './types';
@@ -331,12 +332,22 @@ export class MonsterContainer extends Phaser.GameObjects.Container {
             this.scene.player.x, this.scene.player.y
         );
 
-        if (distance > MONSTERS_PARAMS[this.variation].sight) {
+        // Бафф «Невидимость» сокращает зону видимости монстра
+        const sight = this.scene.buffManager.getMonsterSight(MONSTERS_PARAMS[this.variation].sight);
+
+        if (distance > sight) {
             // если игрок не в поле зрения монстра, то монстр рандомно бродит
             this.randomlyMove();
         } else {
             // если игрок в поле зрения монстра, то монстр преследует игрока
-            this.scene.physics.moveToObject(this, this.scene.player, MONSTERS_PARAMS[this.variation].speed);
+            // На луже скорость погони снижается до ползка, иначе монстр не сможет её покинуть
+            const chaseSpeed = getPuddleSpeed(
+                this.x,
+                this.y,
+                MONSTERS_PARAMS[this.variation].speed,
+                this.scene.puddles
+            );
+            this.scene.physics.moveToObject(this, this.scene.player, chaseSpeed);
             this.monster.flipX = this.scene.player.x < this.x;
             const dx = this.scene.player.x - this.x;
             const dy = this.scene.player.y - this.y;

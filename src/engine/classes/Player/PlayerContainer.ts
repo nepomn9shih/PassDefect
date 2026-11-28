@@ -7,10 +7,13 @@ import {WeaponContainer} from '../Weapon/WeaponContainer';
 import {Helmet} from '../Helmet/Helmet';
 import {HELMETS_FOR_SKIN} from '../Helmet/constants';
 import {getPlayerLevel} from '../../utils/getPlayerLevel';
+import {getRandomBuffType} from '../../utils/getRandomBuffType';
+import {getPuddleSpeed} from '../../utils/getPuddleSpeed';
 import {rollSlotMachine} from '../../utils/rollSlotMachine';
 import {PLAYER_LEVEL_PARAMS} from '../../constants/player';
 import {SLOT_MACHINE_COST, SLOT_MONEY_PRIZE, SLOT_SCULLS_PRIZE} from '../../constants/slot-machine';
-import {SlotMachinePrize} from '../../enums';
+import {PLAYER_INVISIBILITY_ALPHA} from '../../constants/buffs';
+import {SlotMachinePrize, BuffType} from '../../enums';
 import {Z_INDEXES} from '../../constants/zindexes';
 
 export class PlayerContainer extends Phaser.GameObjects.Container {
@@ -260,8 +263,17 @@ export class PlayerContainer extends Phaser.GameObjects.Container {
 			this.getSculls(SLOT_SCULLS_PRIZE);
 		}
 
-		// Механика баффа появится позже: пока просто показываем результат в попапе
-		this.scene.stateManager.setSlotResult({symbols, prize});
+		// За бафф выпадает случайный бафф из конфигурации
+		const buff = prize === SlotMachinePrize.BUFF
+			? getRandomBuffType()
+			: null;
+
+		if (buff) {
+			this.scene.buffManager.applyBuff(buff);
+		}
+
+		// Показываем результат в попапе магазина
+		this.scene.stateManager.setSlotResult({symbols, prize, buff});
 	}
 
 	loseArmor() {
@@ -272,6 +284,11 @@ export class PlayerContainer extends Phaser.GameObjects.Container {
 	}
 
 	loseHealth(damage: number) {
+		// Бафф бессмертия: урон не проходит
+		if (this.scene.buffManager.isActive(BuffType.IMMORTALITY)) {
+			return;
+		}
+
 		this.damageCooldown = true;
 		this.scene.time.delayedCall(1000, () => {
 			this.damageCooldown = false;
@@ -346,6 +363,29 @@ export class PlayerContainer extends Phaser.GameObjects.Container {
 		// @ts-expect-error так как TS не понимает что это не StaticBody
 		this.body?.setVelocity(0);
 
+		// Активный бафф скорости действует поверх базовой скорости уровня
+		const speedBonus = this.scene.buffManager.getStatBonus(BuffType.SPEED);
+		// Итоговая скорость с учётом замедления на лужах
+		const moveSpeed = getPuddleSpeed(this.x, this.y, this.velocity + speedBonus, this.scene.puddles);
+
+		// Бафф невидимости: контейнер полупрозрачный вместе с шлемом и оружием
+		this.setAlpha(
+			this.scene.buffManager.isActive(BuffType.INVISIBILITY) ? PLAYER_INVISIBILITY_ALPHA : 1
+		);
+
+		// Какие кнопки направления зажаты сейчас
+		const pressingLeft = cursors.left.isDown || this.buttonPressed[ButtonVariations.LEFT];
+		const pressingRight = cursors.right.isDown || this.buttonPressed[ButtonVariations.RIGHT];
+		const pressingUp = cursors.up.isDown || this.buttonPressed[ButtonVariations.UP];
+		const pressingDown = cursors.down.isDown || this.buttonPressed[ButtonVariations.DOWN];
+
+		// Дебаф «Дизориентация»: влево/вправо и вверх/вниз меняются местами
+		const isDisoriented = this.scene.buffManager.isActive(BuffType.DISORIENTATION);
+		const goLeft = isDisoriented ? pressingRight : pressingLeft;
+		const goRight = isDisoriented ? pressingLeft : pressingRight;
+		const goUp = isDisoriented ? pressingDown : pressingUp;
+		const goDown = isDisoriented ? pressingUp : pressingDown;
+
 		if (
 			cursors.left.isUp
 			&& cursors.right.isUp
@@ -368,30 +408,30 @@ export class PlayerContainer extends Phaser.GameObjects.Container {
 			}
 		}
 
-		if (cursors.left.isDown || this.buttonPressed[ButtonVariations.LEFT]) {
+		if (goLeft) {
 			// @ts-expect-error так как TS не понимает что это не StaticBody
-			this.body?.setVelocityX(-this.velocity);
+			this.body?.setVelocityX(-moveSpeed);
 			this.currentDirection = MoveDirections.LEFT;
 			this.viewDirection = MoveDirections.LEFT;
 			this.player.flipX = true;
 			this.helmet.flipX = true;
-		} else if (cursors.right.isDown || this.buttonPressed[ButtonVariations.RIGHT]) {
+		} else if (goRight) {
 			// @ts-expect-error так как TS не понимает что это не StaticBody
-			this.body.setVelocityX(this.velocity);
+			this.body.setVelocityX(moveSpeed);
 			this.currentDirection = MoveDirections.RIGHT;
 			this.viewDirection = MoveDirections.RIGHT;
 			this.player.flipX = false;
 			this.helmet.flipX = false;
 		}
-		if (cursors.up.isDown || this.buttonPressed[ButtonVariations.UP]) {
+		if (goUp) {
 			// @ts-expect-error так как TS не понимает что это не StaticBody
-			this.body.setVelocityY(-this.velocity);
+			this.body.setVelocityY(-moveSpeed);
 			this.currentDirection = this.viewDirection === MoveDirections.RIGHT
 				? MoveDirections.RIGHT_UP
 				: MoveDirections.LEFT_UP;
-		} else if (cursors.down.isDown || this.buttonPressed[ButtonVariations.DOWN]) {
+		} else if (goDown) {
 			// @ts-expect-error так как TS не понимает что это не StaticBody
-			this.body.setVelocityY(this.velocity);
+			this.body.setVelocityY(moveSpeed);
 			this.currentDirection = this.viewDirection === MoveDirections.RIGHT
 				? MoveDirections.RIGHT_DOWN
 				: MoveDirections.LEFT_DOWN;

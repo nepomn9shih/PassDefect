@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <!-- Дизориентация: стрелки обмена (инверсия управления) -->
+  <circle cx="28" cy="28" r="28" fill="#DC3545"/>
+  <path d="M13 21 L36 21" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M30 14 L37 21 L30 28" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M43 35 L20 35" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M26 28 L19 35 L26 42" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

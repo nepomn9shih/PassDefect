@@ -1,7 +1,7 @@
 import {AtlasesKeys} from "../../enums";
 import {MainScene} from "../../scenes";
 import {Z_INDEXES} from "../../constants/zindexes";
-import {MAP_OBJECTS_BLOCKERS} from "./constants";
+import {MAP_OBJECTS_BLOCKERS, MAP_OBJECTS_PUDDLES} from "./constants";
 import type {MapObjectProps} from "./types";
 import {v4 as generateUUIDv4} from "uuid";
 
@@ -25,6 +25,11 @@ export class MapObject extends Phaser.Physics.Arcade.Sprite {
             this.scene.physics.add.existing(this, true);
             this.scene.blockers.add(this);
             this.setDepth(Z_INDEXES.blockers);
+        }
+
+        // Лужи регистрируются в сцене: по ним считается замедление юнитов
+        if (MAP_OBJECTS_PUDDLES.includes(variation)) {
+            this.scene.puddles.push(this);
         }
     }
 }

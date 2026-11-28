@@ -7,6 +7,16 @@ export const StyledLayout = styled.div`
     left: 0;
 `;
 
+/** Обёртка верхнего левого HUD: меню игрока и полоски активных баффов */
+export const StyledTopHud = styled.div`
+    position: fixed;
+    top: 20px;
+    left: 40px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+`;
+
 export const StyledNotPortraitWarning = styled.div`
     position: fixed;
     top: 0;

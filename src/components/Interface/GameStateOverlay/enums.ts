@@ -6,4 +6,6 @@ export enum OverlayScreen {
 	CONTROLS = 'controls',
 	/** Характеристики игрока */
 	HERO = 'hero',
+	/** Список баффов и дебафов */
+	BUFFS = 'buffs',
 }

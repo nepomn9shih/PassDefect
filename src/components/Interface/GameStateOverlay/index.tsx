@@ -6,6 +6,7 @@ import {requestRestart, resetPlayer, setActiveWeapon, setPaused} from '../../../
 import {WeaponVariations} from '../../../engine/enums';
 import {ControlsMenu} from '../ControlsMenu';
 import {HeroMenu} from '../HeroMenu';
+import {BuffsMenu} from '../BuffsMenu';
 import {MainMenu} from '../MainMenu';
 import {StyledContainer, StyledOverlay, StyledTitle} from './styles';
 import {OverlayScreen} from './enums';
@@ -35,6 +36,10 @@ export const GameStateOverlay = () => {
 		setScreen(OverlayScreen.HERO);
 	}, []);
 
+	const onOpenBuffs = useCallback(() => {
+		setScreen(OverlayScreen.BUFFS);
+	}, []);
+
 	const onBack = useCallback(() => {
 		setScreen(OverlayScreen.MAIN);
 	}, []);
@@ -49,6 +54,7 @@ export const GameStateOverlay = () => {
 					onRestart={onRestart}
 					onControls={onOpenControls}
 					onHero={onOpenHero}
+					onBuffs={onOpenBuffs}
 					isGameOver={isGameOver}
 				/>
 			),
@@ -61,7 +67,11 @@ export const GameStateOverlay = () => {
 			title: 'Герой',
 			content: <HeroMenu onBack={onBack} />,
 		},
-	}), [isGameOver, onResume, onRestart, onOpenControls, onOpenHero, onBack]);
+		[OverlayScreen.BUFFS]: {
+			title: 'Бафы',
+			content: <BuffsMenu onBack={onBack} />,
+		},
+	}), [isGameOver, onResume, onRestart, onOpenControls, onOpenHero, onOpenBuffs, onBack]);
 
 	// Магазин рисует свой попап поверх, меню паузы в этот момент не нужно
 	if (isShopOpen || (!isPaused && !isGameOver)) {

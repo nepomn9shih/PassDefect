@@ -3,5 +3,6 @@ export type MainMenuProps = {
     onRestart: () => void;
     onControls: () => void;
     onHero: () => void;
+    onBuffs: () => void;
     isGameOver: boolean;
 };

@@ -3,6 +3,7 @@ import {Scene} from 'phaser';
 
 import {GameMap} from '../classes/Map';
 import {
+    BuffType,
     ButtonVariations,
     GameEvents,
     LevelMaps,
@@ -17,7 +18,9 @@ import {PlayerContainer} from '../classes/Player/PlayerContainer';
 import {GameManager} from '../managers/GameManager';
 import {MonsterContainer} from '../classes/MonsterModel/MonsterContainer';
 import type {WeaponBolt} from '../classes/Weapon/WeaponBolt';
+import type {PuddleArea} from '../utils/getPuddleSpeed';
 import {StateManager} from '../managers/StateManager';
+import {BuffManager} from '../managers/BuffManager';
 import {CHESTS_POOL_MAX_SIZE, MONSTERS_POOL_MAX_SIZE} from '../constants/pools';
 import { SpawnManager } from '../managers/SpawnManager';
 
@@ -30,10 +33,13 @@ export class MainScene extends Scene {
     cameraManager!: CameraManager;
     gameManager!: GameManager;
     stateManager!: StateManager;
+    buffManager!: BuffManager;
     spawnManager!: SpawnManager;
     chests!: Phaser.Physics.Arcade.Group;
     monsters!: Phaser.Physics.Arcade.Group;
     blockers!: Phaser.Physics.Arcade.StaticGroup;
+    /** Лужи карты: юниты на них замедляются */
+    puddles: PuddleArea[] = [];
     spawners!: Phaser.Physics.Arcade.Group;
     weaponBolts!: Phaser.Physics.Arcade.Group;
     enemyWeaponBolts!: Phaser.Physics.Arcade.Group;
@@ -54,6 +60,7 @@ export class MainScene extends Scene {
     create() {
         // StateManager всегда создается первым
         this.createStateManager();
+        this.createBuffManager();
         this.createMap();
         // createGroups должно отработать раньше createGameManager
         this.createGroups();
@@ -62,6 +69,11 @@ export class MainScene extends Scene {
         // createGroups должно отработать позже createGameManager
         this.createSpawnManager();
         this.createControls();
+    }
+
+    createBuffManager() {
+        this.buffManager = new BuffManager({scene: this});
+        this.buffManager.setup();
     }
 
     createMap() {
@@ -182,7 +194,8 @@ export class MainScene extends Scene {
         if (this.player.playerAttacking && !this.player.weaponHit) {
             this.player.weaponHit = true;
 
-            enemy.loseHealth(weapon.damage);
+            // Бафф «Убийца» увеличивает урон любого оружия игрока
+            enemy.loseHealth(weapon.damage + this.buffManager.getStatBonus(BuffType.KILLER));
         }
     }
 
@@ -269,7 +282,10 @@ export class MainScene extends Scene {
         }
     }
 
-    update() {
+    update(_time: number, delta: number) {
+        // Таймеры баффов тикают вместе с сценой и замирают на паузе
+        this.buffManager.update(delta);
+
         if (this.player) {
             // eslint-disable-next-line @typescript-eslint/no-unused-expressions
             this.cursors && this.player.update(this.cursors);

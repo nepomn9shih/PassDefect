@@ -11,14 +11,17 @@ export const MainMenu = memo(({
 	onRestart,
 	onControls,
 	onHero,
+	onBuffs,
 	isGameOver
 }: MainMenuProps) => (
 	<>
-		<Button onClick={onRestart}>Заново</Button>
-		<Button onClick={onHero}>Герой</Button>
-		<Button onClick={onControls}>Управление</Button>
+		<Button $compact onClick={onRestart}>Заново</Button>
+		<Button $compact onClick={onHero}>Герой</Button>
+		<Button $compact onClick={onBuffs}>Бафы</Button>
+		<Button $compact onClick={onControls}>Управление</Button>
 		{!isGameOver && (
 			<Button
+				$compact
 				onClick={onResume}
 				variation={ButtonColors.YELLOW}
 			>

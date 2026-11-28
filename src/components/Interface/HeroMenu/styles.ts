@@ -10,7 +10,7 @@ export const StyledTable = styled.div`
 
 export const StyledRow = styled.div`
 	display: grid;
-	grid-template-columns: 110px 56px 64px;
+	grid-template-columns: 150px 56px 64px;
 	gap: 12px;
 	align-items: center;
 	width: 100%;
