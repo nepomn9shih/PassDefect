@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <!-- Регенерация: сердце с плюсом -->
+  <circle cx="28" cy="28" r="28" fill="#FF69B4"/>
+  <path d="M28 47 C20 41 12 34 12 26 C12 20 17 16 22 16 C25 16 27 17 28 20 C29 17 31 16 34 16 C39 16 44 20 44 26 C44 34 36 41 28 47 Z" fill="#ffffff"/>
+  <path d="M28 24 L28 34 M23 29 L33 29" stroke="#FF69B4" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
