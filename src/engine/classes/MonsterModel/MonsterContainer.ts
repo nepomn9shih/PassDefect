@@ -5,6 +5,7 @@ import type {MonsterContainerProps} from './types';
 import type {MonsterModel} from './index';
 import {Monster} from './Monster';
 import {MainScene} from '../../scenes';
+import {Z_INDEXES} from '../../constants/zindexes';
 import {WeaponContainer} from '../Weapon/WeaponContainer';
 
 export class MonsterContainer extends Phaser.GameObjects.Container {
@@ -47,6 +48,7 @@ export class MonsterContainer extends Phaser.GameObjects.Container {
 
         this.scene.physics.world.enable(this);
         this.scene.add.existing(this);
+        this.setDepth(Z_INDEXES.monsters);
         this.createHealthBar();
         // создаем спрайт монстра
         this.monster = new Monster({

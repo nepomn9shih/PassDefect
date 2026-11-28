@@ -1,0 +1,1 @@
+export const BUILDING_MAX_SPAWN_ATTEMPTS = 20;

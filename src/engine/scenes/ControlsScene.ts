@@ -4,7 +4,7 @@ import {ButtonVariations, GameEvents, SceneNames} from "../enums";
 import type {GameStore} from "../types";
 import {UPDATE_MOBILE_CONTROLS_EVENT_NAME} from "../constants/events";
 import {ESC_KEY_EVENT} from "../constants/events";
-import {setPaused} from "../../reducers/slices";
+import {closeShop, setPaused} from "../../reducers/slices";
 
 export class ControlsScene extends Scene {
     store: GameStore;
@@ -42,10 +42,16 @@ export class ControlsScene extends Scene {
     }
 
     togglePause() {
-        const {isPaused, isGameOver} = this.store.getState().game;
+        const {isPaused, isGameOver, isShopOpen} = this.store.getState().game;
 
         // На экране гейм-овера пауза недоступна: остаётся только «Заново»
         if (isGameOver) {
+            return;
+        }
+
+        // ESC закрывает магазин вместо открытия меню паузы
+        if (isShopOpen) {
+            this.store.dispatch(closeShop());
             return;
         }
 

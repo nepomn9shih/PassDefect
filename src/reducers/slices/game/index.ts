@@ -12,6 +12,7 @@ const gameSlice = createSlice({
 		isTouchDevice: false,
 		isPaused: false,
 		isGameOver: false,
+		isShopOpen: false,
 		restartRequested: false
 	} as GameState,
 	reducers: {
@@ -30,6 +31,20 @@ const gameSlice = createSlice({
 		setGameOver(state) {
 			state.isGameOver = true;
 		},
+		/** Открыть магазин: игра встаёт на паузу, поверх показывается попап */
+		openShop(state) {
+			if (state.isGameOver) {
+				return;
+			}
+
+			state.isShopOpen = true;
+			state.isPaused = true;
+		},
+		/** Закрыть магазин и снять паузу */
+		closeShop(state) {
+			state.isShopOpen = false;
+			state.isPaused = false;
+		},
 		requestRestart(state) {
 			state.restartRequested = true;
 		},
@@ -37,6 +52,7 @@ const gameSlice = createSlice({
 		clearGameFlags(state) {
 			state.isPaused = false;
 			state.isGameOver = false;
+			state.isShopOpen = false;
 			state.restartRequested = false;
 		}
 	}
@@ -48,6 +64,8 @@ export const {
 	setIsTouchDevice,
 	setPaused,
 	setGameOver,
+	openShop,
+	closeShop,
 	requestRestart,
 	clearGameFlags
 } = gameSlice.actions;

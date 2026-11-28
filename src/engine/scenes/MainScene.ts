@@ -18,7 +18,6 @@ import {GameManager} from '../managers/GameManager';
 import {MonsterContainer} from '../classes/MonsterModel/MonsterContainer';
 import type {WeaponBolt} from '../classes/Weapon/WeaponBolt';
 import {StateManager} from '../managers/StateManager';
-import {Z_INDEXES} from '../constants/zindexes';
 import {CHESTS_POOL_MAX_SIZE, MONSTERS_POOL_MAX_SIZE} from '../constants/pools';
 import { SpawnManager } from '../managers/SpawnManager';
 
@@ -39,6 +38,7 @@ export class MainScene extends Scene {
     weaponBolts!: Phaser.Physics.Arcade.Group;
     enemyWeaponBolts!: Phaser.Physics.Arcade.Group;
     cursors?: Phaser.Types.Input.Keyboard.CursorKeys;
+    interactKey?: Phaser.Input.Keyboard.Key;
     storeUnsubscribe: () => void;
 
     constructor(store: Store<AllGameState, Action<string>>) {
@@ -77,6 +77,7 @@ export class MainScene extends Scene {
 
     createControls() {
         this.cursors = this?.input?.keyboard?.createCursorKeys();
+        this.interactKey = this.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.E);
 
         // Подключаем сцену с управлением
         this.scene.launch(SceneNames.CONTROLS);
@@ -155,17 +156,18 @@ export class MainScene extends Scene {
 
     createGroups() {
 		// Создаем группу для сундуков: пул с ограничением размера
-		this.chests = this.physics.add.group({maxSize: CHESTS_POOL_MAX_SIZE}).setDepth(Z_INDEXES.chests);
+		// depth задают сами объекты в конструкторах: Group.setDepth не действует на детей, добавленных позже
+		this.chests = this.physics.add.group({maxSize: CHESTS_POOL_MAX_SIZE});
         // Создаем группу для монстров: пул с ограничением размера
-        this.monsters = this.physics.add.group({maxSize: MONSTERS_POOL_MAX_SIZE}).setDepth(Z_INDEXES.monsters);
+        this.monsters = this.physics.add.group({maxSize: MONSTERS_POOL_MAX_SIZE});
         // Создаем группу для блокеров: статические тела дешевле в обработке
-        this.blockers = this.physics.add.staticGroup().setDepth(Z_INDEXES.blockers);
+        this.blockers = this.physics.add.staticGroup();
         // Создаем группу для спавнеров
-        this.spawners = this.physics.add.group().setDepth(Z_INDEXES.spawners);
+        this.spawners = this.physics.add.group();
         // Создаем группу для снарядов оружия
-        this.weaponBolts = this.physics.add.group().setDepth(Z_INDEXES.player);
+        this.weaponBolts = this.physics.add.group();
         // Создаем группу для снарядов оружия врагов
-        this.enemyWeaponBolts = this.physics.add.group().setDepth(Z_INDEXES.monsters);
+        this.enemyWeaponBolts = this.physics.add.group();
         // Включаем обновление дочерних элементов
         this.monsters.runChildUpdate = true;
 	}
@@ -238,10 +240,34 @@ export class MainScene extends Scene {
         );
     }
 
+    updateBuildingsInteraction() {
+        if (!this.player) {
+            return;
+        }
+
+        const buildingsManager = this.gameManager.buildingsManager;
+        // Активной делаем только постройку, с картинкой которой пересекается игрок
+        const activeBuilding = buildingsManager.getBuildingAt(this.player);
+
+        buildingsManager.buildings.forEach((building) => {
+            building.setPlayerInside(building === activeBuilding);
+        });
+
+        if (
+            activeBuilding
+            && this.player.health > 0
+            && this.interactKey
+            && Phaser.Input.Keyboard.JustDown(this.interactKey)
+        ) {
+            activeBuilding.interact();
+        }
+    }
+
     update() {
         if (this.player) {
             // eslint-disable-next-line @typescript-eslint/no-unused-expressions
             this.cursors && this.player.update(this.cursors);
+            this.updateBuildingsInteraction();
         };
     }
 }

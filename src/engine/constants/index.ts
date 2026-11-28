@@ -12,6 +12,9 @@ export const LOADING_BOX_WIDTH = 320;
 /** Высота прогресс-бара загрузки */
 export const LOADING_BOX_HEIGHT = 20;
 
+/** Во сколько раз ширина экрана должна быть больше лоадера */
+export const LOADING_BOX_SCREEN_RATIO = 2;
+
 /** Название свойства для идентификации спавнера */
 export const SPAWNER_PROPERTY_NAME = 'spawner';
 

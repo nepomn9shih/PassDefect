@@ -13,7 +13,7 @@ import {OverlayScreen} from './enums';
 /** Оверлей паузы и гейм-овера поверх игрового канваса */
 export const GameStateOverlay = () => {
 	const dispatch = useDispatch();
-	const {isPaused, isGameOver} = useGame();
+	const {isPaused, isGameOver, isShopOpen} = useGame();
 	const [screen, setScreen] = useState<OverlayScreen>(OverlayScreen.MAIN);
 
 	const onResume = useCallback(() => {
@@ -63,8 +63,9 @@ export const GameStateOverlay = () => {
 		},
 	}), [isGameOver, onResume, onRestart, onOpenControls, onOpenHero, onBack]);
 
-	if (!isPaused && !isGameOver) {
-		return null;
+	// Магазин рисует свой попап поверх, меню паузы в этот момент не нужно
+	if (isShopOpen || (!isPaused && !isGameOver)) {
+		return <></>;
 	}
 
 	const {title, content} = SCREENS[screen];

@@ -1,5 +1,6 @@
 import {AtlasesKeys} from "../../enums";
 import {MainScene} from "../../scenes";
+import {Z_INDEXES} from "../../constants/zindexes";
 import type {SpawnerImageProps} from "./types";
 import {v4 as generateUUIDv4} from "uuid";
 
@@ -16,6 +17,7 @@ export class SpawnerImage extends Phaser.Physics.Arcade.Sprite {
         this.scene.physics.world.enable(this);
         // Добавление картинки спавнера на сцену
         this.scene.add.existing(this);
+        this.setDepth(Z_INDEXES.spawners);
     }
 
     makeActive() {

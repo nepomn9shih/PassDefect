@@ -3,6 +3,7 @@ import {Scene} from 'phaser';
 import {
     FONT_FAMILY_STYLE,
     LOADING_BOX_HEIGHT,
+    LOADING_BOX_SCREEN_RATIO,
     LOADING_BOX_WIDTH,
     TEXT_SCALE
 } from '../constants';
@@ -111,11 +112,19 @@ export class BootScene extends Scene {
 			OBJECTS_ATLASES[AtlasesKeys.SPAWNERS].imgUrl,
 			OBJECTS_ATLASES[AtlasesKeys.SPAWNERS].jsonUrl
 		);
+
+		this.load.atlas(
+			AtlasesKeys.SHOP,
+			OBJECTS_ATLASES[AtlasesKeys.SHOP].imgUrl,
+			OBJECTS_ATLASES[AtlasesKeys.SHOP].jsonUrl
+		);
 	}
 
 	createLoadingBar() {
 		const width = this.cameras.main.width;
 		const height = this.cameras.main.height;
+		// На узких экранах DPR-масштаб раздул бы лоадер шире экрана: ограничиваем шириной канваса
+		const loadingScale = Math.min(DPR, width / (LOADING_BOX_WIDTH * LOADING_BOX_SCREEN_RATIO));
 
 		// Создание текста при загрузке
 		const loadingText = this.make.text({
@@ -131,7 +140,7 @@ export class BootScene extends Scene {
 		loadingText
 			.setOrigin(0.5, 0.5)
 			.setResolution(TEXT_SCALE)
-			.setScale(DPR);
+			.setScale(loadingScale);
 
 		// Создаие рамки прогресс-бара загрузки
 		const progressBox = this.add.graphics();
@@ -141,11 +150,11 @@ export class BootScene extends Scene {
 		progressBox
 			.fillStyle(0x393D48, 1)
 			.fillRoundedRect(
-				(width - LOADING_BOX_WIDTH * DPR) / 2,
-				(height - LOADING_BOX_HEIGHT * DPR) / 2,
-				LOADING_BOX_WIDTH * DPR,
-				LOADING_BOX_HEIGHT * DPR,
-				10 * DPR
+				(width - LOADING_BOX_WIDTH * loadingScale) / 2,
+				(height - LOADING_BOX_HEIGHT * loadingScale) / 2,
+				LOADING_BOX_WIDTH * loadingScale,
+				LOADING_BOX_HEIGHT * loadingScale,
+				10 * loadingScale
 			);
 
 		// Обработчик события начала процесса загрузки
@@ -153,11 +162,11 @@ export class BootScene extends Scene {
 			progressBar.clear();
 			progressBar.fillStyle(0x8b3ffd, 1);
 			progressBar.fillRoundedRect(
-				(width - LOADING_BOX_WIDTH * DPR) / 2,
-				(height - LOADING_BOX_HEIGHT * DPR) / 2,
-				LOADING_BOX_WIDTH * value * DPR,
-				LOADING_BOX_HEIGHT * DPR,
-				10 * DPR
+				(width - LOADING_BOX_WIDTH * loadingScale) / 2,
+				(height - LOADING_BOX_HEIGHT * loadingScale) / 2,
+				LOADING_BOX_WIDTH * value * loadingScale,
+				LOADING_BOX_HEIGHT * loadingScale,
+				10 * loadingScale
 			);
 		});
 

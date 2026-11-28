@@ -7,18 +7,21 @@ import {
 	SpawnerImageVariations
 } from '../../enums';
 import {MainScene} from '../../scenes';
-import type {GameManagerProps} from './types';
 import {MAP_OBJECTS_STUB} from '../../constants/map-objects';
 import {getRandomNumber} from '../../utils/getRandomNumber';
-import type { ChestModel } from '../../classes/ChestModel';
-import type { MonsterModel } from '../../classes/MonsterModel';
-import { PlayerModel } from '../../classes/Player/PlayerModel';
-import type { Spawner } from '../../classes/Spawner';
-import { SpawnerImage } from '../../classes/Spawner/SpawnerImage';
-import { getTiledProperty } from '../../utils/getTiledProperty';
-import { SPAWNER_PROPERTY_NAME } from '../../constants';
-import type { Chest } from '../../classes/ChestModel/Chest';
-import type { PlayerContainer } from '../../classes/Player/PlayerContainer';
+import {PlayerModel} from '../../classes/Player/PlayerModel';
+import {SpawnerImage} from '../../classes/Spawner/SpawnerImage';
+import {getTiledProperty} from '../../utils/getTiledProperty';
+import {SPAWNER_PROPERTY_NAME} from '../../constants';
+import {Shop, SHOP_SPAWN_OPTIONS} from '../../classes/Shop';
+import {BuildingsManager} from '../BuildingsManager';
+
+import type {GameManagerProps} from './types';
+import type {ChestModel} from '../../classes/ChestModel';
+import type {MonsterModel} from '../../classes/MonsterModel';
+import type {Spawner} from '../../classes/Spawner';
+import type {Chest} from '../../classes/ChestModel/Chest';
+import type {PlayerContainer} from '../../classes/Player/PlayerContainer';
 
 /**
  * Менеджер отвечающий за основные процессы игры
@@ -32,6 +35,7 @@ export class GameManager {
 	chests: Record<string, ChestModel>;
     monsters: Record<string, MonsterModel>;
     players: Record<string, PlayerModel>;
+	buildingsManager: BuildingsManager;
 	playerLocations: (number)[][];
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	chestLocations: Record<any, (number | undefined)[][]>;
@@ -46,14 +50,17 @@ export class GameManager {
 		this.chests = {};
 		this.monsters = {};
 		this.players = {};
+		this.buildingsManager = new BuildingsManager({scene: this.scene});
 		this.playerLocations = [];
 		this.chestLocations = {};
 		this.monsterLocations = {};
 	}
 
 	setup() {
-		this.drawMapObjects();
+		// Спавнеры собираем первыми: постройки должны обходить их при размещении
 		this.parseMapData();
+		this.spawnBuildings();
+		this.drawMapObjects();
 		this.setupEventListener();
 	}
 
@@ -175,12 +182,17 @@ export class GameManager {
 	// Отрисовать count одинаковых объектов типа variation
 	drawCountObjects(variation: MapObjectVariations, count: number) {
 		for (let i = 0; i < count; i++) {
-			new MapObject({
+			const mapObject = new MapObject({
 				scene: this.scene,
 				x: getRandomNumber(0, this.scene.physics.world.bounds.width),
 				y: getRandomNumber(0, this.scene.physics.world.bounds.height),
 				variation
 			});
+
+			// Объект попал под постройку — убираем, чтобы не мешал проходу
+			if (this.buildingsManager.isUnderAnyBuilding(mapObject)) {
+				mapObject.destroy();
+			}
 		}
 	}
 
@@ -191,6 +203,18 @@ export class GameManager {
 	
 			this.drawCountObjects(variation, count);
 		})
+	}
+
+	// Спавним постройки в случайных точках, не прижимая их к краям карты
+	spawnBuildings() {
+		this.buildingsManager.spawn(
+			(x, y) => new Shop({scene: this.scene, x, y}),
+			{
+				...SHOP_SPAWN_OPTIONS,
+				// Постройка не должна перекрывать спавнеры игрока, сундуков и монстров
+				avoidObjects: Object.values(this.spawnersImages)
+			}
+		);
 	}
 
 	drawSpawner(x: number, y: number, variation: SpawnerImageVariations) {

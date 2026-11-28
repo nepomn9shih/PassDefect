@@ -4,5 +4,6 @@ export type GameState = {
     isTouchDevice: boolean;
     isPaused: boolean;
     isGameOver: boolean;
+    isShopOpen: boolean;
     restartRequested: boolean;
 }

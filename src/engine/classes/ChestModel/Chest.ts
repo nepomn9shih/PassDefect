@@ -1,5 +1,6 @@
 import {ChestVariations} from "../../enums";
 import {MainScene} from "../../scenes";
+import {Z_INDEXES} from "../../constants/zindexes";
 import {CHEST_INITIAL_SCALE} from "./constants";
 import type {ChestProps} from "./types";
 
@@ -27,6 +28,7 @@ export class Chest extends Phaser.Physics.Arcade.Sprite {
         this.scene.physics.world.enable(this);
         // Добавление сундука на сцену
         this.scene.add.existing(this);
+        this.setDepth(Z_INDEXES.chests);
     }
 
     updateChest() {

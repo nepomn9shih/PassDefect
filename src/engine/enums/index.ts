@@ -77,7 +77,13 @@ export enum AtlasesKeys {
     SWAMP_PLANET_LEVEL_MAP = 'swamp-planet',
     SPAWNERS = 'spawners',
     MAP_OBJECTS = 'map-objects',
-    CONTROLS = 'controls'
+    CONTROLS = 'controls',
+    SHOP = 'shop'
+}
+
+export enum ShopVariations {
+    NORMAL = 'shop',
+    ACTIVE = 'shop-active'
 }
 
 export enum PlayerAnimation {

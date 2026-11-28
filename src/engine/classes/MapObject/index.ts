@@ -1,5 +1,6 @@
 import {AtlasesKeys} from "../../enums";
 import {MainScene} from "../../scenes";
+import {Z_INDEXES} from "../../constants/zindexes";
 import {MAP_OBJECTS_BLOCKERS} from "./constants";
 import type {MapObjectProps} from "./types";
 import {v4 as generateUUIDv4} from "uuid";
@@ -23,6 +24,7 @@ export class MapObject extends Phaser.Physics.Arcade.Sprite {
             // Статическое тело — блокеры неподвижны и дешевле в обработке
             this.scene.physics.add.existing(this, true);
             this.scene.blockers.add(this);
+            this.setDepth(Z_INDEXES.blockers);
         }
     }
 }
