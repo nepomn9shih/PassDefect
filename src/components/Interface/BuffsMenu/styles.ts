@@ -6,6 +6,14 @@ interface StyledBuffNameProps {
     $color: string;
 }
 
+/** Скроллящаяся область списка: кнопка «В меню» остаётся видимой на маленьких экранах */
+export const StyledBuffsScroll = styled.div`
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+`;
+
 export const StyledBuffsList = styled.div`
     display: flex;
     flex-direction: column;
@@ -59,6 +67,7 @@ export const StyledBuffDescription = styled.div`
 `;
 
 export const StyledBuffsNote = styled.div`
+    margin-top: 16px;
     font-size: 13px;
     font-weight: bold;
     color: #2A1227;

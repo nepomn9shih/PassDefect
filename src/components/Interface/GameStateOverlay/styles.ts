@@ -29,6 +29,9 @@ export const StyledContainer = styled.div`
 	border-radius: 20px;
 	/* Ограничиваем ширину: длинные тексты переносятся, а не растягивают попап */
 	max-width: min(330px, calc(100vw - 32px));
+	/* Ограничиваем высоту с отступами от краёв экрана: контент скроллится внутри */
+	max-height: calc(100vh - 48px);
+	max-height: calc(100dvh - 48px);
 
 	@media (min-width: ${LITTLE_DESKTOP_BREAKPOINT}px) {
 		font-size: 18px;
