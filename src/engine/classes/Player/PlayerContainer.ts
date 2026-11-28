@@ -7,7 +7,10 @@ import {WeaponContainer} from '../Weapon/WeaponContainer';
 import {Helmet} from '../Helmet/Helmet';
 import {HELMETS_FOR_SKIN} from '../Helmet/constants';
 import {getPlayerLevel} from '../../utils/getPlayerLevel';
+import {rollSlotMachine} from '../../utils/rollSlotMachine';
 import {PLAYER_LEVEL_PARAMS} from '../../constants/player';
+import {SLOT_MACHINE_COST, SLOT_MONEY_PRIZE, SLOT_SCULLS_PRIZE} from '../../constants/slot-machine';
+import {SlotMachinePrize} from '../../enums';
 import {Z_INDEXES} from '../../constants/zindexes';
 
 export class PlayerContainer extends Phaser.GameObjects.Container {
@@ -233,6 +236,32 @@ export class PlayerContainer extends Phaser.GameObjects.Container {
 	loseBolts(count: number) {
 		this.bolts -= count;
 		this.updateBoltsBar();
+	}
+
+	loseGold(gold: number) {
+		this.gold -= gold;
+		this.updateGoldBar();
+	}
+
+	/** Одно вращение игрового автомата: списывает монеты и выдаёт приз */
+	spinSlotMachine() {
+		if (this.gold < SLOT_MACHINE_COST) {
+			return;
+		}
+
+		this.loseGold(SLOT_MACHINE_COST);
+		const {symbols, prize} = rollSlotMachine();
+
+		if (prize === SlotMachinePrize.MONEY) {
+			this.getGold(SLOT_MONEY_PRIZE);
+		}
+
+		if (prize === SlotMachinePrize.SCULLS) {
+			this.getSculls(SLOT_SCULLS_PRIZE);
+		}
+
+		// Механика баффа появится позже: пока просто показываем результат в попапе
+		this.scene.stateManager.setSlotResult({symbols, prize});
 	}
 
 	loseArmor() {

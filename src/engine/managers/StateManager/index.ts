@@ -8,9 +8,11 @@ import {
 	setPaused as dispatchSetPaused,
 	setPlayerHealth,
 	setSculls,
+	setSlotResult as dispatchSetSlotResult,
 	setZoom,
 	requestRestart as dispatchRequestRestart
 } from '../../../reducers/slices';
+import type {SlotMachineResult} from '../../../reducers/slices/game/types';
 import type { WeaponVariations } from '../../enums';
 import {MainScene} from '../../scenes/MainScene';
 import type {StateManagerProps} from './types';
@@ -50,6 +52,11 @@ export class StateManager {
 	
 	setBolts(bolts: number) {
 		this.scene.store.dispatch(setBolts(bolts));
+	}
+
+	/** Результат вращения игрового автомата для попапа магазина */
+	setSlotResult(result: SlotMachineResult) {
+		this.scene.store.dispatch(dispatchSetSlotResult(result));
 	}
 
 	setActiveWeapon(weapon: WeaponVariations) {

@@ -123,3 +123,15 @@ export enum ChestVariations {
     HEART = 'heart-chest',
     ARMOR = 'armor-chest'
 }
+
+export enum SlotSymbols {
+    COIN = 'coin',
+    SKULL = 'scull',
+    BUFF = 'buff'
+}
+
+export enum SlotMachinePrize {
+    MONEY = 'money',
+    SCULLS = 'sculls',
+    BUFF = 'buff'
+}

@@ -145,6 +145,12 @@ export class MainScene extends Scene {
                 return;
             }
 
+            // Команда из магазина: вращение игрового автомата
+            if (this.state.game.slotSpins !== previousGame.slotSpins) {
+                this.player?.spinSlotMachine();
+                return;
+            }
+
             // Переключить на активное оружие только если оно изменилось
             if (this.state.weapon.active !== previousWeapon) {
                 this.player?.switchWeapon(this.state.weapon.active);

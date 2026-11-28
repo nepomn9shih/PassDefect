@@ -16,4 +16,9 @@ export const StyledButton = styled.button<ButtonProps>`
 		/* Прозрачность вместо отдельного hover-цвета: работает с любым фоном */
 		opacity: 0.85;
 	}
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
 `;

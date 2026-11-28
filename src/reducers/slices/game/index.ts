@@ -2,7 +2,7 @@ import {createSlice} from '@reduxjs/toolkit';
 import type {PayloadAction} from '@reduxjs/toolkit';
 import {INITIAL_ZOOM} from '../../../engine/constants/zoom';
 
-import type {GameState} from './types';
+import type {GameState, SlotMachineResult} from './types';
 
 const gameSlice = createSlice({
 	name: 'game',
@@ -13,7 +13,9 @@ const gameSlice = createSlice({
 		isPaused: false,
 		isGameOver: false,
 		isShopOpen: false,
-		restartRequested: false
+		restartRequested: false,
+		slotSpins: 0,
+		slotResult: null
 	} as GameState,
 	reducers: {
 		setZoom(state, {payload}: PayloadAction<number>) {
@@ -48,12 +50,24 @@ const gameSlice = createSlice({
 		requestRestart(state) {
 			state.restartRequested = true;
 		},
+		/** Запрос вращения автомата: команду выполняет сцена — списывает монеты и выдаёт приз */
+		requestSlotSpin(state) {
+			state.slotSpins += 1;
+		},
+		setSlotResult(state, {payload}: PayloadAction<SlotMachineResult>) {
+			state.slotResult = payload;
+		},
+		clearSlotResult(state) {
+			state.slotResult = null;
+		},
 		/** Сброс флагов паузы/гейм-овера/рестарта: сцена вызывает при рестарте */
 		clearGameFlags(state) {
 			state.isPaused = false;
 			state.isGameOver = false;
 			state.isShopOpen = false;
 			state.restartRequested = false;
+			state.slotSpins = 0;
+			state.slotResult = null;
 		}
 	}
 });
@@ -67,6 +81,9 @@ export const {
 	openShop,
 	closeShop,
 	requestRestart,
+	requestSlotSpin,
+	setSlotResult,
+	clearSlotResult,
 	clearGameFlags
 } = gameSlice.actions;
 export const gameReducer = gameSlice.reducer;

@@ -5,6 +5,7 @@ import {useGame} from '../../../reducers/selectors';
 import {closeShop} from '../../../reducers/slices';
 import {CloseButton} from '../../ui-kit';
 import {StyledOverlay, StyledTitle} from '../GameStateOverlay/styles';
+import {SlotMachine} from './SlotMachine';
 import {StyledShopContainer} from './styles';
 
 /** Попап магазина: игра на паузе, закрывается крестиком */
@@ -28,6 +29,7 @@ export const ShopOverlay = memo(() => {
 					aria-label="Закрыть магазин"
 				/>
 				<StyledTitle>Магазин</StyledTitle>
+				<SlotMachine />
 			</StyledShopContainer>
 		</StyledOverlay>
 	);
